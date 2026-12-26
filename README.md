@@ -15,6 +15,7 @@ widzom Twitcha dodawac piosenki z TIDAL-a do kolejki komenda na chacie.
 - komenda moderatora do usuwania pending requestow po uzytkowniku albo fragmencie utworu;
 - komenda `!wrongsong` do usuwania wlasnego najnowszego pending requestu;
 - ignorowanie komend z czatow-gosci Twitch shared chat / wspolnych transmisji;
+- dopisywanie kazdego zaakceptowanego requestu do pliku tekstowego, zeby pozniej zrobic z nich bracket fight;
 - opcjonalne odpowiedzi na Twitch chat przez `SendMessage` streamer.bot, wysylane domyslnie skonfigurowanym bot account.
 
 ## Konfiguracja streamer.bot
@@ -63,6 +64,8 @@ Po instalacji otworz **Luna Settings -> Tidaluna Song Request**:
 - **Send chat replies** - wysyla komunikaty powodzenia/bledu na chat przez skonfigurowany bot account w streamer.bot. Przycisk **Send test chat reply** pozwala sprawdzic samo wysylanie przez Streamer.bot bez requestowania utworu i pokazuje konkretny blad auth, jesli brakuje hasla WebSocket.
 - **Allow duplicate requests** - pozwala requestowac ten sam utwor ponownie. Gdy opcja jest wylaczona, duplikaty sa sprawdzane tylko w kolejce requestow pluginu, nie w zwyklej playliscie TIDAL-a.
 - **Auto-play when idle** - startuje pierwszy request, gdy TIDAL nic nie gra.
+- **Log requests to a text file** - domyslnie wlaczone; kazdy zaakceptowany request jest dopisywany jako `Artist - Title`, jedna linia na request. TidaLuna przy pierwszym zapisie poprosi o dostep do systemu plikow.
+- **Request log file path** - sciezka pliku. Puste pole oznacza `Documents/tidaluna-song-requests.txt`. Przyciski pozwalaja wybrac plik, wrocic do domyslnej sciezki albo wyczyscic log przed nowym streamem / bracketem.
 
 ## Przyklady uzycia
 
@@ -73,6 +76,12 @@ Po instalacji otworz **Luna Settings -> Tidaluna Song Request**:
 !wrongsong
 !remove viewer_login
 !remove suspicious title fragment
+```
+
+Przyklad logu requestow:
+
+```text
+Daft Punk - One More Time
 ```
 
 ## Development

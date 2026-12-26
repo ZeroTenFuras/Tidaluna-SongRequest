@@ -15,6 +15,8 @@ export const defaultSettings = {
 	allowDuplicates: false,
 	chatReplies: true,
 	autoPlayWhenIdle: true,
+	logRequestsToFile: true,
+	requestLogPath: "",
 };
 
 export type SongRequestSettings = typeof defaultSettings;

@@ -1,5 +1,6 @@
 import { redux } from "@luna/lib";
 
+import { logSuccessfulRequest } from "./requestLog";
 import { defaultSettings, settings } from "./storage";
 import type { TwitchChatMessage } from "./streamerBot";
 import { addTrackToQueue, formatDuration, isQueueUidInQueue, removeQueueUid, resolveTrack, type ResolvedTrack } from "./tidal";
@@ -106,6 +107,7 @@ async function handleChatMessage(message: TwitchChatMessage, reply: ReplySender)
 			trace.msg.log(`Request ${track.id} is not pending in the plugin queue.`);
 		}
 
+		await logSuccessfulRequest(track);
 		await safeReply(reply, `@${userName}, added "${track.title}" by ${track.artists} to the TIDAL queue.`);
 	} catch (error) {
 		trace.msg.err.withContext(`Failed to process song request "${query}"`)(error);

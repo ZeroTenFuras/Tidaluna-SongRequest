@@ -8,6 +8,7 @@ import {
 	LunaTextSetting,
 } from "@luna/ui";
 
+import { getResolvedRequestLogPath, pickRequestLogPath, prepareRequestLog, resetRequestLogFile } from "./requestLog";
 import { restartStreamerBot, sendTestReply, stopStreamerBot } from "./runtime";
 import { settings } from "./storage";
 
@@ -26,6 +27,15 @@ export const Settings = () => {
 	const [chatReplies, setChatReplies] = React.useState(settings.chatReplies);
 	const [allowDuplicates, setAllowDuplicates] = React.useState(settings.allowDuplicates);
 	const [autoPlayWhenIdle, setAutoPlayWhenIdle] = React.useState(settings.autoPlayWhenIdle);
+	const [logRequestsToFile, setLogRequestsToFile] = React.useState(settings.logRequestsToFile);
+	const [requestLogPath, setRequestLogPath] = React.useState(settings.requestLogPath);
+	const [resolvedRequestLogPath, setResolvedRequestLogPath] = React.useState("");
+
+	React.useEffect(() => {
+		getResolvedRequestLogPath()
+			.then(setResolvedRequestLogPath)
+			.catch(() => setResolvedRequestLogPath(""));
+	}, [requestLogPath]);
 
 	const reconnect = React.useCallback(() => {
 		if (settings.enabled) restartStreamerBot();
@@ -139,6 +149,60 @@ export const Settings = () => {
 				desc="Start playback immediately if TIDAL has no active queue when the first request arrives."
 				checked={autoPlayWhenIdle}
 				onChange={(_: SwitchChange, checked?: boolean) => setAutoPlayWhenIdle((settings.autoPlayWhenIdle = checked ?? false))}
+			/>
+			<LunaSwitchSetting
+				title="Log requests to a text file"
+				desc="Append every accepted song request as Artist - Title, one line per request. Use the file later for a bracket fight. TidaLuna will ask for filesystem access the first time."
+				checked={logRequestsToFile}
+				onChange={(_: SwitchChange, checked?: boolean) => {
+					const nextEnabled = checked ?? false;
+					setLogRequestsToFile((settings.logRequestsToFile = nextEnabled));
+					if (nextEnabled) void prepareRequestLog();
+				}}
+			/>
+			<LunaTextSetting
+				title="Request log file path"
+				desc={
+					resolvedRequestLogPath
+						? `Leave empty to use Documents/tidaluna-song-requests.txt. Current file: ${resolvedRequestLogPath}`
+						: "Leave empty to use Documents/tidaluna-song-requests.txt."
+				}
+				value={requestLogPath}
+				onChange={(event: TextChange) => setRequestLogPath((settings.requestLogPath = event.target.value))}
+				onBlur={() => {
+					if (settings.logRequestsToFile) void prepareRequestLog();
+				}}
+			/>
+			<LunaButtonSetting
+				title="Choose request log file"
+				desc="Pick where accepted song requests should be appended."
+				onClick={() => {
+					pickRequestLogPath()
+						.then((filePath) => {
+							if (filePath === undefined) return;
+							setRequestLogPath((settings.requestLogPath = filePath));
+							if (settings.logRequestsToFile) void prepareRequestLog();
+						})
+						.catch((error) => alert(`Could not choose the request log file: ${error instanceof Error ? error.message : String(error)}`));
+				}}
+			/>
+			<LunaButtonSetting
+				title="Use default request log path"
+				desc="Clear the custom path and write to Documents/tidaluna-song-requests.txt."
+				onClick={() => {
+					setRequestLogPath((settings.requestLogPath = ""));
+					if (settings.logRequestsToFile) void prepareRequestLog();
+				}}
+			/>
+			<LunaButtonSetting
+				title="Clear request log file"
+				desc="Empty the current request log so the next stream or bracket starts from a blank list."
+				onClick={() => {
+					if (!confirm("Clear the song request log file?")) return;
+					resetRequestLogFile()
+						.then((filePath) => alert(`Cleared request log: ${filePath}`))
+						.catch((error) => alert(`Could not clear the request log: ${error instanceof Error ? error.message : String(error)}`));
+				}}
 			/>
 			<LunaButtonSetting title="Reconnect to Streamer.bot" desc="Reconnect after changing connection settings." onClick={reconnect} />
 			<LunaButtonSetting
